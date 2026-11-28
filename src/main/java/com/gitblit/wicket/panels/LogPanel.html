@@ -9,10 +9,12 @@
 
 	<!-- header -->	
 	<div class="header"><i class="icon-refresh"></i> <b><span wicket:id="header">[log header]</span></b></div>
-	<table class="pretty">
+	<table class="pretty commit-log">
 		<tbody>
-			<tr class="hidden-phone hidden-tablet">
-				<td wicket:id="graph" class="graph"><img wicket:id="image"></img></td>
+			<tr class="commit-graph-row hidden-phone hidden-tablet">
+				<td wicket:id="graph" class="graph">
+					<img wicket:id="image" alt="" />
+				</td>
 				<td></td>
 				<td></td>
 				<td></td>
@@ -28,7 +30,7 @@
          			<table class="nestedTable">
          				<tr>
          					<td class="ellipsize"><span style="vertical-align:middle;" wicket:id="commitShortMessage">[commit short message]</span></td>
-         					<td class="hidden-phone"><div style="text-align:right;" wicket:id="commitRefs">[commit refs]</div></td>
+					<td class="hidden-phone commit-refs"><div wicket:id="commitRefs">[commit refs]</div></td>
          				</tr>
          			</table>
          		</td>

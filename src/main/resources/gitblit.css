@@ -1759,12 +1759,37 @@ table.pretty td.graph {
 	border-right: 1px solid #ddd;
 	border-bottom: 1px solid #ddd;
 	padding: 0px;
-	/*width: 1px;*/
+}
+
+table.commit-log tr.commit-graph-row > td {
+	padding: 0;
+}
+
+table.commit-log td.graph {
+	vertical-align: top;
+}
+
+table.commit-log td.graph img {
+	display: block;
 }
 
 table.pretty tr.commit {
-	/* must match branch graph servlet row height definition */
+	/* Match the row height used by BranchGraphServlet. */
 	height: 24px;
+}
+
+table.commit-log tr.commit td {
+	line-height: 18px;
+	white-space: nowrap;
+}
+
+table.commit-log .commit-refs {
+	text-align: right;
+}
+
+/* Commit refs share one line in the log to keep each row aligned with the graph. */
+table.commit-log .commit-refs br {
+	display: none;
 }
 
 @media (min-width: 979px) {
