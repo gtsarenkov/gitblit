@@ -32,7 +32,7 @@ import org.kohsuke.args4j.Argument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.fortsoft.pf4j.ExtensionPoint;
+import org.pf4j.ExtensionPoint;
 
 import com.gitblit.models.UserModel;
 import com.gitblit.utils.StringUtils;

@@ -18,6 +18,7 @@ package com.gitblit.wicket.pages;
 
 import java.io.IOException;
 import java.text.MessageFormat;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -57,6 +58,7 @@ public class EditFilePage extends RepositoryPage {
 
 	public EditFilePage(final PageParameters params) {
 		super(params);
+		addBottomScriptUrl(getRequest().getContextPath() + "/gitblit-editor.min.js");
 
 		final UserModel currentUser = (GitBlitWebSession.get().getUser() != null) ? GitBlitWebSession.get().getUser() : UserModel.ANONYMOUS;
 		
@@ -131,7 +133,7 @@ public class EditFilePage extends RepositoryPage {
 						
 						final DirCacheEntry fileUpdate = new DirCacheEntry(path);
 						fileUpdate.setLength(bytes.length);
-						fileUpdate.setLastModified(System.currentTimeMillis());
+						fileUpdate.setLastModified(Instant.now());
 						fileUpdate.setFileMode(FileMode.REGULAR_FILE);
 						fileUpdate.setObjectId(repository.newObjectInserter().insert( org.eclipse.jgit.lib.Constants.OBJ_BLOB, bytes ));
 						builder.add(fileUpdate);
@@ -173,6 +175,8 @@ public class EditFilePage extends RepositoryPage {
 			form.setOutputMarkupId(false);
 			form.add(docIO);
 			
+			addBottomScriptInline("document.getElementById('commitChanges').addEventListener('click', function (event) { "
+					+ "event.preventDefault(); commitChanges(); });");
 			addBottomScriptInline("attachDocumentEditor(document.querySelector('textarea#editor'), $('#commitDialog'));");
 			
 	        fragment.add(form);

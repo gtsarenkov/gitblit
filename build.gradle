@@ -4,7 +4,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath('org.apache.ant:ant-junit:1.10.14', 'org.apache.ant:ant-junit4:1.10.14')
+        classpath('org.apache.ant:ant-junit:1.10.18', 'org.apache.ant:ant-junit4:1.10.18')
     }
 }
 
@@ -16,9 +16,19 @@ plugins {
     id 'java'
     id 'idea'
     id 'application'
-    id "com.github.ben-manes.versions" version "0.51.0"
+    id 'io.github.ben-manes.versions' version '0.67.0'
+    id 'org.cyclonedx.bom' version '3.6.1'
+    id 'org.owasp.dependencycheck' version '13.0.0'
     id "com.jdisc.toolchain.class-dependencies"
 //    id 'com.jdisc.toolchain.github-organization-repo-mirror' version "0.9.0"
+}
+
+group = "com.gitblit"
+version = "1.10.1"
+
+subprojects {
+    group = "com.gitblit"
+    version = rootProject.version
 }
 
 repositories {
@@ -73,9 +83,9 @@ configurations {
 }
 
 dependencies {
-    junitAnt 'junit:junit:4.12'
-    junitAnt('org.apache.ant:ant-junit:1.10.14')
-    junitAnt('org.apache.ant:ant-junit4:1.10.14')
+    junitAnt 'junit:junit:4.13.2'
+    junitAnt('org.apache.ant:ant-junit:1.10.18')
+    junitAnt('org.apache.ant:ant-junit4:1.10.18')
 }
 
 // Temporary change the build directory to a custom location
@@ -94,22 +104,41 @@ ant.importBuild('build.xml') { antTargetName ->
 }
 clean.dependsOn("a-clean")
 
-group = "com.gitblit"
-version = "0.10.0"
+tasks.named('cyclonedxDirectBom') {
+    projectType = org.cyclonedx.model.Component.Type.APPLICATION
+    includeConfigs = ['runtimeClasspath']
+    failOnUnresolvedDependencies = true
+    jsonOutput = layout.buildDirectory.file('reports/sbom/gitblit-bom.json')
+    xmlOutput.convention((RegularFile) null)
+}
 
-subprojects {
-    group = "com.gitblit"
-    version = "0.10.0"
+dependencyCheck {
+    scanConfigurations = ['runtimeClasspath']
+    formats = ['HTML', 'JSON']
+    outputDirectory = layout.buildDirectory.dir('reports/dependency-check').get().asFile.path
+    failBuildOnCVSS = 7.0
+    suppressionFile = file('gradle/dependency-check-suppressions.xml').path
+    nvd {
+        apiKey = providers.environmentVariable('NVD_API_KEY').orNull
+    }
+}
+
+tasks.named('dependencyCheckAnalyze') {
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('securityCheck') {
+    group = 'verification'
+    description = 'Generate the Gitblit runtime SBOM and check dependencies for known vulnerabilities.'
+    dependsOn tasks.named('cyclonedxDirectBom'), tasks.named('dependencyCheckAnalyze')
 }
 
 ext['gb.version'] = "${version} with modern SSH algorithms"
-ext['selenium.version'] = '2.28.0'
 ext['asm.version'] = '9.7.1'
 
 //project(':gitblit-bom').properties.each {
 //    logger.lifecycle "Property ${project(':gitblit-bom').name}.${it.key}=${it.value}"
 //}
-//ext['selenium.version'] = project(':gitblit-bom').property('selenium.version')
 
 java {
     toolchain {
@@ -186,7 +215,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api")
     implementation('org.eclipse.jgit:org.eclipse.jgit')
     implementation('org.eclipse.jgit:org.eclipse.jgit.http.server')
-    implementation('org.kohsuke.args4j:args4j-maven-plugin')
+    implementation('args4j:args4j')
     implementation('com.google.inject:guice')
     implementation('com.unboundid:unboundid-ldapsdk')
     implementation('commons-io:commons-io')
@@ -205,7 +234,9 @@ dependencies {
     implementation('org.apache.lucene:lucene-highlighter')
     implementation('org.apache.lucene:lucene-memory')
     implementation('org.apache.lucene:lucene-queryparser')
-    implementation('org.codehaus.groovy:groovy-all')
+    implementation('org.apache.groovy:groovy-all') {
+        exclude group: 'org.apache.groovy', module: 'groovy-groovysh'
+    }
     implementation('org.jetbrains:annotations')
     runtimeOnly('ch.qos.reload4j:reload4j')
     implementation('org.slf4j:slf4j-reload4j')
@@ -224,27 +255,24 @@ dependencies {
     implementation('org.fusesource.wikitext:mediawiki-core')
     implementation('org.fusesource.wikitext:confluence-core')
 
-    implementation('rome:rome')
+    implementation('com.rometools:rome')
     implementation('org.freemarker:freemarker')
 
     implementation('com.google.inject.extensions:guice-servlet')
 
-    implementation('org.eclipse.jetty:jetty-servlet')
-    implementation('org.eclipse.jetty:jetty-security')
+    implementation('org.eclipse.jetty.ee11:jetty-ee11-webapp')
     implementation('org.eclipse.jetty:jetty-server')
-    implementation('org.eclipse.jetty:jetty-continuation')
     implementation('org.eclipse.jetty:jetty-http')
     implementation('org.eclipse.jetty:jetty-io')
     implementation('org.eclipse.jetty:jetty-util')
-    implementation('org.eclipse.jetty:jetty-webapp')
     implementation('org.eclipse.jetty:jetty-xml')
 
-    implementation('org.apache.wicket:wicket')
+    implementation('org.apache.wicket:wicket-core')
     implementation('org.apache.wicket:wicket-auth-roles')
     implementation('org.apache.wicket:wicket-extensions')
-    implementation('ro.fortsoft.pf4j:pf4j')
+    implementation('org.pf4j:pf4j')
     implementation('javax.mail:mail:latest.release')
-    implementation('javax.servlet:javax.servlet-api')
+    implementation('jakarta.servlet:jakarta.servlet-api')
 
     federationClient platform(project(":gitblit-bom"))
     federationClient('org.apache.lucene:lucene-core')
@@ -258,13 +286,13 @@ dependencies {
     federationClient('com.sun.activation:javax.activation:1.2.0')
 
     testImplementation('org.mockito:mockito-core:2.28.2')
-    testImplementation("org.seleniumhq.selenium:selenium-java:${property('selenium.version')}")
-    testImplementation("org.seleniumhq.selenium:selenium-support:${property('selenium.version')}")
-    testImplementation("org.seleniumhq.selenium:selenium-firefox-driver:${property('selenium.version')}")
+    testImplementation('org.seleniumhq.selenium:selenium-support')
+    testImplementation('org.seleniumhq.selenium:selenium-firefox-driver')
     testImplementation('org.apache.httpcomponents:httpclient:4.5.13')
     testImplementation('org.eclipse.jgit:org.eclipse.jgit.ssh.jsch')
 
     testImplementation('junit:junit:4.13.1')
+    testImplementation('org.apache.wicket:wicket-tester')
 }
 
 tasks.register('federationClassList', ClassListDependency) {
@@ -341,6 +369,70 @@ distributions {
                 into '/ext'
             }
         }
+    }
+}
+
+def goDistributionFiles = copySpec {
+    from('LICENSE', 'NOTICE')
+    into('data') {
+        from('src/main/distrib/data')
+    }
+    into('docs') {
+        from('src/site') {
+            include '*.mkd'
+        }
+        from('src/site/resources')
+    }
+}
+
+def serverJar = tasks.named('jar', Jar)
+tasks.named('distZip', Zip) {
+    def serverJarName = serverJar.flatMap { it.archiveFileName }
+    inputs.property('serverJarName', serverJarName)
+    includeEmptyDirs = false
+
+    // Reuse the application distribution's resolved runtime classpath for Gitblit GO.
+    eachFile { details ->
+        def segments = details.relativePath.segments
+        if (segments.length == 3 && segments[1] == 'bin') {
+            details.exclude()
+        } else if (segments.length == 3 && segments[1] == 'lib') {
+            def filename = segments[2]
+            if (filename == serverJarName.get()) {
+                details.relativePath = new RelativePath(true, segments[0], 'gitblit.jar')
+            } else {
+                details.relativePath = new RelativePath(true, segments[0], 'ext', filename)
+            }
+        }
+    }
+
+    into(archiveFileName.map { it.substring(0, it.lastIndexOf('.')) }) {
+        from('src/main/distrib/win')
+        with goDistributionFiles
+    }
+}
+
+tasks.register('linuxDistTar', Tar) {
+    group = 'distribution'
+    description = 'Builds the Linux Gitblit GO tarball.'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    archiveBaseName = project.name
+    archiveVersion = project.version.toString()
+    compression = Compression.GZIP
+    archiveExtension = 'tar.gz'
+
+    into(archiveBaseName.zip(archiveVersion) { name, version -> "${name}-${version}" }) {
+        from(serverJar) {
+            rename { 'gitblit.jar' }
+        }
+        into('ext') {
+            from(configurations.runtimeClasspath)
+        }
+        from('src/main/distrib/linux') {
+            filePermissions { unix('755') }
+            filter(FixCrLfFilter, eol: FixCrLfFilter.CrLf.newInstance('lf'))
+        }
+        with goDistributionFiles
     }
 }
 

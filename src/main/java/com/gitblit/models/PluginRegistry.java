@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.commons.lang3.StringUtils;
+import org.pf4j.DefaultVersionManager;
 
-import ro.fortsoft.pf4j.Version;
 
 /**
  * Represents a list of plugin registrations.
@@ -31,6 +31,7 @@ import ro.fortsoft.pf4j.Version;
 public class PluginRegistry implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	private static final DefaultVersionManager VERSION_MANAGER = new DefaultVersionManager();
 
 	public final String name;
 
@@ -91,16 +92,11 @@ public class PluginRegistry implements Serializable {
 			this.releases = new ArrayList<PluginRelease>();
 		}
 
-		public PluginRelease getCurrentRelease(Version system) {
+		public PluginRelease getCurrentRelease(String system) {
 			PluginRelease current = null;
 			Date date = new Date(0);
 			for (PluginRelease pv : releases) {
-				Version requires = Version.ZERO;
-				if (!StringUtils.isEmpty(pv.requires)) {
-					requires = Version.createVersion(pv.requires);
-				}
-
-				if (system.isZero() || system.atLeast(requires)) {
+				if (pv.supportsSystemVersion(system)) {
 					if (pv.date.after(date)) {
 						current = pv;
 						date = pv.date;
@@ -119,17 +115,13 @@ public class PluginRegistry implements Serializable {
 			return null;
 		}
 
-		public InstallState getInstallState(Version system) {
+		public InstallState getInstallState(String system) {
 			if (StringUtils.isEmpty(installedRelease)) {
 				return InstallState.NOT_INSTALLED;
 			}
-			Version ir = Version.createVersion(installedRelease);
-			Version cr = Version.ZERO;
 			PluginRelease curr = getCurrentRelease(system);
-			if (curr != null) {
-				cr = Version.createVersion(curr.version);
-			}
-			switch (ir.compareTo(cr)) {
+			String currentVersion = curr == null ? "0.0.0" : curr.version;
+			switch (Integer.signum(VERSION_MANAGER.compareVersions(installedRelease, currentVersion))) {
 			case -1:
 				return InstallState.UNKNOWN;
 			case 1:
@@ -154,9 +146,18 @@ public class PluginRegistry implements Serializable {
 		public String requires;
 		public String url;
 
+		public boolean supportsSystemVersion(String system) {
+			if ("0.0.0".equals(system) || StringUtils.isBlank(requires)) {
+				return true;
+			}
+			String minimum = requires.trim();
+			String constraint = minimum.matches("\\d+\\.\\d+\\.\\d+") ? ">=" + minimum : minimum;
+			return VERSION_MANAGER.checkVersionConstraint(system, constraint);
+		}
+
 		@Override
 		public int compareTo(PluginRelease o) {
-			return Version.createVersion(version).compareTo(Version.createVersion(o.version));
+			return VERSION_MANAGER.compareVersions(version, o.version);
 		}
 	}
 }

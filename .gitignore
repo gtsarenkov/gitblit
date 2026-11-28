@@ -42,3 +42,4 @@ build
 *.ipr
 *.iws
 /nexus.properties
+/java_pid61368.hprof

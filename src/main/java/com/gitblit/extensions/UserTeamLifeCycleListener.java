@@ -15,7 +15,7 @@
  */
 package com.gitblit.extensions;
 
-import ro.fortsoft.pf4j.ExtensionPoint;
+import org.pf4j.ExtensionPoint;
 
 import com.gitblit.models.TeamModel;
 import com.gitblit.models.UserModel;

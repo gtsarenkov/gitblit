@@ -15,7 +15,7 @@
  */
 package com.gitblit.extensions;
 
-import ro.fortsoft.pf4j.ExtensionPoint;
+import org.pf4j.ExtensionPoint;
 
 /**
  * Extension point to allow plugins to listen to major Gitblit lifecycle events.

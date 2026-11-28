@@ -17,7 +17,7 @@ package com.gitblit.extensions;
 
 import java.util.List;
 
-import ro.fortsoft.pf4j.ExtensionPoint;
+import org.pf4j.ExtensionPoint;
 
 import com.gitblit.models.NavLink;
 import com.gitblit.models.UserModel;

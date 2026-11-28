@@ -8,7 +8,11 @@ Each available extension point has a sample implementation in the [gitblit-cookb
 Gitblit does not yet offer a comprehensize dependency injection architecture.  This will be addressed in a subsequent release.  For now you may access all of Gitblit's core managers through a static singleton app context:
 
 ```java
+import org.apache.wicket.Application;
+import org.pf4j.PluginWrapper;
+
 import com.gitblit.extensions.GitblitPlugin;
+import com.gitblit.extensions.GitblitWicketPlugin;
 import com.gitblit.servlet.GitblitContext;
 import com.gitblit.manager.IRuntimeManager;
 import com.gitblit.manager.IUserManager;
@@ -19,9 +23,13 @@ import com.gitblit.manager.IProjectManager;
 import com.gitblit.manager.IFederationManager;
 import com.gitblit.manager.IPluginManager;
 import com.gitblit.manager.IGitblit;
-import ro.fortsoft.pf4j.Version;
+import com.gitblit.wicket.GitblitWicketApp;
 
 public class ExamplePlugin extends GitblitPlugin {
+
+    public ExamplePlugin(PluginWrapper wrapper) {
+        super(wrapper);
+    }
 
     @Override
     public void start() {
@@ -45,7 +53,7 @@ public class ExamplePlugin extends GitblitPlugin {
     }
 
     @Override
-    public void onUpgrade(Version oldVersion) {
+    public void onUpgrade(String oldVersion) {
     }
 
     @Override
@@ -57,6 +65,14 @@ public class ExamplePlugin extends GitblitPlugin {
  * You can also create Webapp plugins that register pages.
  */
 public class ExampleWicketPlugin extends GitblitWicketPlugin {
+    public ExampleWicketPlugin(PluginWrapper wrapper) {
+        super(wrapper);
+    }
+
+    @Override
+    public void destroy(Application application) {
+    }
+
     @Override
     public void start() {
     }
@@ -70,7 +86,7 @@ public class ExampleWicketPlugin extends GitblitWicketPlugin {
     }
 
     @Override
-    public void onUpgrade(Version oldVersion) {
+    public void onUpgrade(String oldVersion) {
     }
 
     @Override
@@ -92,7 +108,7 @@ public class ExampleWicketPlugin extends GitblitWicketPlugin {
 You can provide your own custom SSH command hierarchies by subclassing the *DispatchCommand* class.
 
 ```java
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 import org.kohsuke.args4j.Option;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -146,7 +162,7 @@ You can provide your own custom pre and/or post receive hooks by subclassing the
 import com.gitblit.extensions.ReceiveHook;
 import java.util.Collection;
 import org.eclipse.jgit.transport.ReceiveCommand;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 
 @Extension
 public class MyReceiveHook extends ReceiveHook {
@@ -171,7 +187,7 @@ You can provide your own custom patchset hook by subclassing the *PatchsetHook* 
 ```java
 import com.gitblit.extensions.PatchsetHook;
 import com.gitblit.models.TicketModel;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 
 @Extension
 public class MyPatchsetHook extends PatchsetHook {
@@ -200,7 +216,7 @@ You can provide your own custom ticket hook by subclassing the *TicketHook* clas
 import com.gitblit.extensions.TicketHook;
 import com.gitblit.models.TicketModel;
 import com.gitblit.models.TicketModel.Change;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 
 @Extension
 public class MyTicketHook extends TicketHook {
@@ -223,7 +239,7 @@ You can provide your own custom request filter by subclassing the *HttpRequestFi
 
 ```java
 import com.gitblit.extensions.HttpRequestFilter;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 
 @Extension
 public class MyRequestFilter extends HttpRequestFilter {
@@ -244,7 +260,7 @@ You can provide your own user menu items by subclassing the *UserMenuExtension* 
 ```java
 import java.util.Arrays;
 import java.util.List;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 import com.gitblit.extensions.UserMenuExtension;
 import com.gitblit.models.Menu.ExternalLinkMenuItem;
 import com.gitblit.models.Menu.MenuItem;
@@ -270,7 +286,7 @@ You can provide your own top-level navigation links by subclassing the *NavLinkE
 ```java
 import java.util.Arrays;
 import java.util.List;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 import com.gitblit.extensions.NavLinkExtension;
 import com.gitblit.models.UserModel;
 
@@ -294,7 +310,7 @@ You can provide a lifecycle listener to be notified when Gitblit has completely 
 ```java
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 import com.gitblit.extensions.LifeCycleListener;
 
 @Extension
@@ -323,7 +339,7 @@ You can provide a lifecycle listener to be notified when Gitblit has created or 
 ```java
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 import com.gitblit.extensions.RepositoryLifeCycleListener;
 import com.gitblit.models.RepositoryModel;
 
@@ -363,7 +379,7 @@ You can provide a lifecycle listener to be notified when Gitblit has created or 
 ```java
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ro.fortsoft.pf4j.Extension;
+import org.pf4j.Extension;
 import com.gitblit.extensions.UserTeamLifeCycleListener;
 import com.gitblit.models.TeamModel;
 import com.gitblit.models.UserModel;

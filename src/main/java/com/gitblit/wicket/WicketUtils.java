@@ -43,7 +43,7 @@ import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.request.resource.ContextRelativeResource;
 import org.eclipse.jgit.diff.DiffEntry.ChangeType;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.text.DateFormat;
 import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
@@ -277,7 +277,9 @@ public class WicketUtils {
 	public static String toAbsoluteUrl(String relativeUrl) {
 		RequestCycle cycle = RequestCycle.get();
 		Url url = Url.parse(relativeUrl, cycle.getRequest().getCharset());
-		return cycle.getUrlRenderer().renderFullUrl(url);
+		// Keep locally generated links rooted at the application even when Wicket adds an origin.
+		String absoluteUrl = cycle.getUrlRenderer().renderFullUrl(url);
+		return Url.parse(absoluteUrl, url.getCharset()).toString(Url.StringMode.LOCAL);
 	}
 
 	public static String getGitblitURL(Request request) {

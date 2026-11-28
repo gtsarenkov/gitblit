@@ -5,7 +5,6 @@
       lang="en"> 
 
 <wicket:extend>
-<body onload="document.getElementById('username').focus();">
 <!-- User Table -->
 <form style="padding-top:5px;" wicket:id="editForm">
 
@@ -26,7 +25,7 @@
 		<div class="tab-pane active" id="general">
 		<table class="plain">
 			<tbody class="settings">
-				<tr><th><wicket:message key="gb.username"></wicket:message></th><td class="edit"><input type="text" wicket:id="username" id="username" size="30" tabindex="1" /></td></tr>
+				<tr><th><wicket:message key="gb.username"></wicket:message></th><td class="edit"><input type="text" wicket:id="username" id="username" autofocus="autofocus" size="30" tabindex="1" /></td></tr>
 				<tr><th><wicket:message key="gb.password"></wicket:message></th><td class="edit"><input type="password" wicket:id="password" size="30" tabindex="2" /></td></tr>
 				<tr><th><wicket:message key="gb.confirmPassword"></wicket:message></th><td class="edit"><input type="password" wicket:id="confirmPassword" size="30" tabindex="3" /></td></tr>
 				<tr><th><wicket:message key="gb.displayName"></wicket:message></th><td class="edit"><input type="text" wicket:id="displayName" size="30" tabindex="4" /></td></tr>
@@ -56,9 +55,9 @@
 		
 		<!-- access permissions tab -->
 		<div class="tab-pane" id="permissions">
-		<table class=plain>
+		<table class="permission-settings">
 			<tbody class="settings">
-				<tr><th><wicket:message key="gb.teamMemberships"></wicket:message></th><td style="padding:2px;"><span wicket:id="teams"></span></td></tr>
+				<tr><th><wicket:message key="gb.teamMemberships"></wicket:message></th><td style="padding:2px;"><div wicket:id="teams" class="gitblit-palette"></div></td></tr>
 				<tr><td colspan="2"><hr></hr></td></tr>
 				<tr><th><wicket:message key="gb.repositoryPermissions"></wicket:message></th>
 					<td style="padding:2px;">
@@ -80,7 +79,6 @@
 </div>
 
 </form>
-</body>
 
 </wicket:extend>
 </html>

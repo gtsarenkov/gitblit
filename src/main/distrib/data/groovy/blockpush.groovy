@@ -66,7 +66,7 @@ import com.gitblit.utils.ClientLogger
  */
 
 // Indicate we have started the script
-logger.info("blockpush hook triggered by ${user.username} for ${repository.name}: checking ${commands.size} commands")
+logger.info("blockpush hook triggered by ${user.username} for ${repository.name}: checking ${commands.size()} commands")
 
 /*
  * Example rejection of pushes to the master branch of example.git

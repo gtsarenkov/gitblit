@@ -39,17 +39,15 @@ import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.fortsoft.pf4j.DefaultPluginFactory;
-import ro.fortsoft.pf4j.DefaultPluginManager;
-import ro.fortsoft.pf4j.ExtensionFactory;
-import ro.fortsoft.pf4j.Plugin;
-import ro.fortsoft.pf4j.PluginClassLoader;
-import ro.fortsoft.pf4j.PluginFactory;
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginStateEvent;
-import ro.fortsoft.pf4j.PluginStateListener;
-import ro.fortsoft.pf4j.PluginWrapper;
-import ro.fortsoft.pf4j.Version;
+import org.pf4j.DefaultPluginFactory;
+import org.pf4j.DefaultPluginManager;
+import org.pf4j.ExtensionFactory;
+import org.pf4j.Plugin;
+import org.pf4j.PluginFactory;
+import org.pf4j.PluginState;
+import org.pf4j.PluginStateEvent;
+import org.pf4j.PluginStateListener;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.Constants;
 import com.gitblit.Keys;
@@ -95,7 +93,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 	}
 
 	@Override
-	public Version getSystemVersion() {
+	public String getSystemVersion() {
 		return pf4j.getSystemVersion();
 	}
 
@@ -109,7 +107,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 		File dir = runtimeManager.getFileOrFolder(Keys.plugins.folder, "${baseFolder}/plugins");
 		dir.mkdirs();
 
-		pf4j = new DefaultPluginManager(dir) {
+		pf4j = new DefaultPluginManager(dir.toPath()) {
 
 			@Override
 			protected PluginFactory createPluginFactory() {
@@ -122,12 +120,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 			}
 		};
 
-		try {
-			Version systemVersion = Version.createVersion(Constants.getVersion());
-			pf4j.setSystemVersion(systemVersion);
-		} catch (Exception e) {
-			logger.error(null, e);
-		}
+		pf4j.setSystemVersion(Constants.getVersion());
 		pf4j.loadPlugins();
 		logger.debug("Starting plugins");
 		pf4j.startPlugins();
@@ -156,7 +149,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 			return false;
 		}
 
-		String pluginId = pf4j.loadPlugin(file);
+		String pluginId = pf4j.loadPlugin(file.toPath());
 		if (StringUtils.isEmpty(pluginId)) {
 			logger.error("Failed to load plugin {}", file);
 			return false;
@@ -181,9 +174,9 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 			return false;
 		}
 
-		Version oldVersion = pf4j.getPlugin(pluginId).getDescriptor().getVersion();
+		String oldVersion = pf4j.getPlugin(pluginId).getDescriptor().getVersion();
 		if (removePlugin(pluginId, false)) {
-			String newPluginId = pf4j.loadPlugin(file);
+			String newPluginId = pf4j.loadPlugin(file.toPath());
 			if (StringUtils.isEmpty(newPluginId)) {
 				logger.error("Failed to load plugin {}", file);
 				return false;
@@ -223,7 +216,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 
 	protected boolean removePlugin(String pluginId, boolean isUninstall) {
 		PluginWrapper pluginWrapper = getPlugin(pluginId);
-		final String name = pluginWrapper.getPluginPath().substring(1);
+		final String name = pluginWrapper.getPluginPath().getFileName().toString();
 
 		if (isUninstall) {
 			// allow the plugin to prepare for uninstallation
@@ -292,7 +285,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 	@Override
 	public synchronized List<Class<?>> getExtensionClasses(String pluginId) {
 		List<Class<?>> list = new ArrayList<Class<?>>();
-		PluginClassLoader loader = pf4j.getPluginClassLoader(pluginId);
+		ClassLoader loader = pf4j.getPluginClassLoader(pluginId);
 		for (String className : pf4j.getExtensionClassNames(pluginId)) {
 			try {
 				list.add(loader.loadClass(className));
@@ -383,10 +376,9 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 
 		for (PluginWrapper pw : pf4j.getPlugins()) {
 			String id = pw.getDescriptor().getPluginId();
-			Version pv = pw.getDescriptor().getVersion();
 			PluginRegistration reg = map.get(id);
 			if (reg != null) {
-				reg.installedRelease = pv.toString();
+				reg.installedRelease = pw.getDescriptor().getVersion();
 			}
 		}
 		return list;
@@ -624,7 +616,7 @@ public class PluginManager implements IPluginManager, PluginStateListener {
 	 */
 	private class GuiceExtensionFactory implements ExtensionFactory {
 		@Override
-		public Object create(Class<?> extensionClass) {
+		public <T> T create(Class<T> extensionClass) {
 			// instantiate && inject the extension
 			logger.debug("Create instance for extension '{}'", extensionClass.getName());
 			try {

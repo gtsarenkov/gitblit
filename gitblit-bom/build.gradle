@@ -2,15 +2,15 @@ apply plugin: 'java-platform'
 apply plugin: 'maven-publish'
 
 ext['bouncycastle.version'] = 'latest.release' // 1.69
-ext['wicket.version'] = 'latest.release' // 1.4.22 // TODO
+ext['wicket.version'] = '11.0.0'
 ext['lucene.version'] = 'latest.release' // '5.5.2'
 ext['sshd.version'] = '2.20.1'
 ext['mina.version'] = 'latest.release' // 2.0.25
-ext['groovy.version'] = 'latest.release' // 2.4.4
-ext['jetty.version'] = '9.4.57.v20241219' // TODO 'latest.release' // 9.4.49.v20220914
-ext['guice-servlet.version'] = 'latest.release' // 5.1.0-gb2
+ext['groovy.version'] = '4.0.33'
+ext['jetty.version'] = '12.1.15'
+ext['guice.version'] = '7.0.0'
 ext['wikitext.version'] = 'latest.release' // 1.4
-ext['selenium.version'] = '2.28.0'
+ext['selenium.version'] = '4.52.0'
 
 javaPlatform {
     allowDependencies()
@@ -31,16 +31,13 @@ ext.luceneVersionConfig = {
 }
 ext.wicketVersionDef = {
     version {
-        strictly '[1.4,8.0['
-        prefer property('wicket.version')
+        strictly property('wicket.version')
     }
 }
 ext.slf4jVersionDef = latestReleaseDef
-ext.jettyVersionDef = latestReleaseDef
-ext.guiceServletVersionDef = {
+ext.guiceVersionDef = {
     version {
-        strictly '[5.0,7.0['
-        prefer property('guice-servlet.version')
+        strictly property('guice.version')
     }
 }
 ext.sshdVersionDef = {
@@ -57,8 +54,7 @@ ext.minaVersionDef = {
 }
 ext.jgitVersionDef = {
     version {
-        strictly '[4.0.0,7.0.0['
-        //prefer 'latest.version'
+        strictly '7.8.1.202611041320-r'
     }
 }
 ext.redisVersionDef = {
@@ -106,11 +102,12 @@ repositories {
 
 dependencies {
     api(platform("org.eclipse.jetty:jetty-bom:${property('jetty.version')}"))
+    api(platform('com.fasterxml.jackson:jackson-bom:2.21.9'))
 
     constraints {
         api("org.slf4j:slf4j-api", slf4jVersionDef)
-        api('org.kohsuke.args4j:args4j-maven-plugin', latestReleaseDef)
-        api('com.google.inject:guice', latestReleaseDef) // 5.1.0
+        api('com.google.guava:guava:33.8.0-jre')
+        api('com.google.inject:guice', guiceVersionDef)
         api('com.unboundid:unboundid-ldapsdk', latestReleaseDef) // 2.3.8
         api('commons-io:commons-io', commonsIoVersionDef) // 2.11.0
         api('com.google.code.gson:gson:latest.release') // 2.10
@@ -132,7 +129,11 @@ dependencies {
         api("org.apache.lucene:lucene-memory", luceneVersionConfig)
         api("org.apache.lucene:lucene-queryparser", luceneVersionConfig)
 
-        api("org.codehaus.groovy:groovy-all:${property('groovy.version')}")
+        api("org.apache.groovy:groovy-all:${property('groovy.version')}")
+        api('org.apache.ivy:ivy:2.6.0')
+        ['ant', 'ant-antlr', 'ant-junit', 'ant-launcher'].each { artifact ->
+            api("org.apache.ant:$artifact:1.10.18")
+        }
 
         api('org.jetbrains:annotations:latest.release')
         api('ch.qos.reload4j:reload4j', latestReleaseDef) // 1.2.25
@@ -142,6 +143,7 @@ dependencies {
         api('org.apache.commons:commons-compress', latestReleaseDef) // 1.24.0
         api('org.jsoup:jsoup', latestReleaseDef) // 1.16.2
         api('org.pegdown:pegdown', latestReleaseDef) // 1.5.0'
+        api('org.parboiled:parboiled-java:1.4.1')
 
         api('org.fusesource.wikitext:wikitext-core', wikitextVersionDef)
         api('org.fusesource.wikitext:twiki-core', wikitextVersionDef)
@@ -150,7 +152,7 @@ dependencies {
         api('org.fusesource.wikitext:mediawiki-core', wikitextVersionDef)
         api('org.fusesource.wikitext:confluence-core', wikitextVersionDef)
 
-        api('rome:rome', latestReleaseDef) // 0.9
+        api('com.rometools:rome:2.1.0')
         api('org.freemarker:freemarker', latestReleaseDef) // 2.3.22
 
         // TODO: === dependencies to upgrade with source code modification ===
@@ -160,21 +162,21 @@ dependencies {
         api('org.eclipse.jgit:org.eclipse.jgit.http.server', jgitVersionDef)
         api('org.eclipse.jgit:org.eclipse.jgit.ssh.jsch', jgitVersionDef)
 
-        api("org.apache.wicket:wicket", wicketVersionDef)
+        api("org.apache.wicket:wicket-core", wicketVersionDef)
         api("org.apache.wicket:wicket-auth-roles", wicketVersionDef)
         api("org.apache.wicket:wicket-extensions", wicketVersionDef)
+        api("org.apache.wicket:wicket-tester", wicketVersionDef)
 
-        api('com.google.inject.extensions:guice-servlet', guiceServletVersionDef)
+        api("org.seleniumhq.selenium:selenium-support:${property('selenium.version')}")
+        api("org.seleniumhq.selenium:selenium-firefox-driver:${property('selenium.version')}")
 
-        api('ro.fortsoft.pf4j:pf4j:latest.release') {
-            version {
-                strictly '[0.9,1.0['
-                prefer('0.9.0') // TODO: latest.release
-            }
-        }
+        api('com.google.inject.extensions:guice-servlet', guiceVersionDef)
+        api("org.eclipse.jetty.ee11:jetty-ee11-webapp:${property('jetty.version')}")
+
+        api('org.pf4j:pf4j:3.16.1')
 
         api('javax.mail:mail:latest.release') //implementation('com.sun.mail:javax.mail:1.5.6')
-        api 'javax.servlet:javax.servlet-api:3.1.0'
+        api 'jakarta.servlet:jakarta.servlet-api:6.1.0'
         api('args4j:args4j:latest.release') // 2.37
     }
 }

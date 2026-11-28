@@ -28,8 +28,8 @@ import org.apache.wicket.application.IClassResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginWrapper;
+import org.pf4j.PluginState;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.manager.IPluginManager;
 

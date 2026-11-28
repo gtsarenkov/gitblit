@@ -18,7 +18,7 @@ package com.gitblit.extensions;
 import org.apache.wicket.Application;
 import org.apache.wicket.IInitializer;
 
-import ro.fortsoft.pf4j.PluginWrapper;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.wicket.GitblitWicketApp;
 
