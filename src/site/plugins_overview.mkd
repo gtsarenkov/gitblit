@@ -33,6 +33,8 @@ In addition to extending Gitblit core, plugins can also define extension points 
 **NOTE:**
 The pf4j plugin framework relies on a javac apt processor to generate compile-time extension information, so be sure to enable apt processing in your build process.
 
+Build plugins against this Gitblit version and use `org.pf4j:pf4j:3.16.1` as a provided dependency and annotation processor. Replace `ro.fortsoft.pf4j` imports with `org.pf4j` imports and update `onUpgrade` to accept the previous version as a `String`. Rebuild plugin archives before installing them on this release.
+
 #### Limitations of Plugin Dependencies
 
 Plugins may specify plugin dependencies by their ID, but they may not specify dependency versions.

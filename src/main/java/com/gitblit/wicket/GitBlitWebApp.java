@@ -30,8 +30,8 @@ import org.apache.wicket.protocol.http.WebApplication;
 import org.apache.wicket.request.Request;
 import org.apache.wicket.request.Response;
 
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginWrapper;
+import org.pf4j.PluginState;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.IStoredSettings;
 import com.gitblit.Keys;

@@ -15,9 +15,8 @@
  */
 package com.gitblit.extensions;
 
-import ro.fortsoft.pf4j.Plugin;
-import ro.fortsoft.pf4j.PluginWrapper;
-import ro.fortsoft.pf4j.Version;
+import org.pf4j.Plugin;
+import org.pf4j.PluginWrapper;
 
 /**
  * Parent class of Gitblit plugins.
@@ -48,7 +47,7 @@ public abstract class GitblitPlugin extends Plugin {
 	 * @param oldVersion
 	 * @since 1.5.0
 	 */
-	public abstract void onUpgrade(Version oldVersion);
+	public abstract void onUpgrade(String oldVersion);
 
 	/**
 	 * Called before a plugin has been unloaded and deleted from the system.

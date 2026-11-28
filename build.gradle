@@ -4,7 +4,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath('org.apache.ant:ant-junit:1.10.14', 'org.apache.ant:ant-junit4:1.10.14')
+        classpath('org.apache.ant:ant-junit:1.10.18', 'org.apache.ant:ant-junit4:1.10.18')
     }
 }
 
@@ -117,9 +117,14 @@ dependencyCheck {
     formats = ['HTML', 'JSON']
     outputDirectory = layout.buildDirectory.dir('reports/dependency-check').get().asFile.path
     failBuildOnCVSS = 7.0
+    suppressionFile = file('gradle/dependency-check-suppressions.xml').path
     nvd {
         apiKey = providers.environmentVariable('NVD_API_KEY').orNull
     }
+}
+
+tasks.named('dependencyCheckAnalyze') {
+    outputs.upToDateWhen { false }
 }
 
 tasks.register('securityCheck') {
@@ -210,7 +215,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api")
     implementation('org.eclipse.jgit:org.eclipse.jgit')
     implementation('org.eclipse.jgit:org.eclipse.jgit.http.server')
-    implementation('org.kohsuke.args4j:args4j-maven-plugin')
+    implementation('args4j:args4j')
     implementation('com.google.inject:guice')
     implementation('com.unboundid:unboundid-ldapsdk')
     implementation('commons-io:commons-io')
@@ -229,7 +234,9 @@ dependencies {
     implementation('org.apache.lucene:lucene-highlighter')
     implementation('org.apache.lucene:lucene-memory')
     implementation('org.apache.lucene:lucene-queryparser')
-    implementation('org.codehaus.groovy:groovy-all')
+    implementation('org.apache.groovy:groovy-all') {
+        exclude group: 'org.apache.groovy', module: 'groovy-groovysh'
+    }
     implementation('org.jetbrains:annotations')
     runtimeOnly('ch.qos.reload4j:reload4j')
     implementation('org.slf4j:slf4j-reload4j')
@@ -248,7 +255,7 @@ dependencies {
     implementation('org.fusesource.wikitext:mediawiki-core')
     implementation('org.fusesource.wikitext:confluence-core')
 
-    implementation('rome:rome')
+    implementation('com.rometools:rome')
     implementation('org.freemarker:freemarker')
 
     implementation('com.google.inject.extensions:guice-servlet')
@@ -263,7 +270,7 @@ dependencies {
     implementation('org.apache.wicket:wicket-core')
     implementation('org.apache.wicket:wicket-auth-roles')
     implementation('org.apache.wicket:wicket-extensions')
-    implementation('ro.fortsoft.pf4j:pf4j')
+    implementation('org.pf4j:pf4j')
     implementation('javax.mail:mail:latest.release')
     implementation('jakarta.servlet:jakarta.servlet-api')
 

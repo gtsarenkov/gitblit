@@ -19,7 +19,7 @@ import java.util.Collection;
 
 import org.eclipse.jgit.transport.ReceiveCommand;
 
-import ro.fortsoft.pf4j.ExtensionPoint;
+import org.pf4j.ExtensionPoint;
 
 import com.gitblit.git.GitblitReceivePack;
 

@@ -24,9 +24,8 @@ import com.gitblit.Keys;
 import com.gitblit.tests.mock.MemorySettings;
 import com.gitblit.utils.JSoupXssFilter;
 import com.gitblit.wicket.MarkupProcessor.MarkupDocument;
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginWrapper;
-import ro.fortsoft.pf4j.Version;
+import org.pf4j.PluginState;
+import org.pf4j.PluginWrapper;
 
 public class MarkupProcessorTest
 {
@@ -590,7 +589,7 @@ public class MarkupProcessorTest
 		return new IPluginManager()
 		{
 			@Override
-			public Version getSystemVersion()
+			public String getSystemVersion()
 			{
 				return null;
 			}

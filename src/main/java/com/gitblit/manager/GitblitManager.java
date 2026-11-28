@@ -44,9 +44,8 @@ import org.eclipse.jgit.transport.RefSpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginWrapper;
-import ro.fortsoft.pf4j.Version;
+import org.pf4j.PluginState;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.Constants;
 import com.gitblit.Constants.AccessPermission;
@@ -1313,7 +1312,7 @@ public class GitblitManager implements IGitblit {
 	 */
 
 	@Override
-	public Version getSystemVersion() {
+	public String getSystemVersion() {
 		return pluginManager.getSystemVersion();
 	}
 

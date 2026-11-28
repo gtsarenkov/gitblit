@@ -18,9 +18,8 @@ package com.gitblit.manager;
 import java.io.IOException;
 import java.util.List;
 
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginWrapper;
-import ro.fortsoft.pf4j.Version;
+import org.pf4j.PluginState;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.models.PluginRegistry.InstallState;
 import com.gitblit.models.PluginRegistry.PluginRegistration;
@@ -34,7 +33,7 @@ public interface IPluginManager extends IManager {
 	 * @return the system version
  	 * @since 1.5.0
 	 */
-	Version getSystemVersion();
+	String getSystemVersion();
 
 	/**
 	 * Starts all plugins.

@@ -22,12 +22,11 @@ import java.util.List;
 import org.kohsuke.args4j.Argument;
 import org.kohsuke.args4j.Option;
 
-import ro.fortsoft.pf4j.ExtensionPoint;
-import ro.fortsoft.pf4j.PluginDependency;
-import ro.fortsoft.pf4j.PluginDescriptor;
-import ro.fortsoft.pf4j.PluginState;
-import ro.fortsoft.pf4j.PluginWrapper;
-import ro.fortsoft.pf4j.Version;
+import org.pf4j.ExtensionPoint;
+import org.pf4j.PluginDependency;
+import org.pf4j.PluginDescriptor;
+import org.pf4j.PluginState;
+import org.pf4j.PluginWrapper;
 
 import com.gitblit.manager.IGitblit;
 import com.gitblit.models.PluginRegistry.InstallState;
@@ -258,7 +257,7 @@ public class PluginDispatcher extends DispatchCommand {
 		}
 
 		protected String buildFieldTable(PluginWrapper pw, PluginRegistration reg) {
-			Version system = getContext().getGitblit().getSystemVersion();
+			String system = getContext().getGitblit().getSystemVersion();
 			PluginRelease current = reg == null ? null : reg.getCurrentRelease(system);
 			if (current == null) {
 				current = new PluginRelease();
@@ -268,11 +267,11 @@ public class PluginDispatcher extends DispatchCommand {
 
 			final String id = pw == null ? reg.id : pw.getPluginId();
 			final String description = reg == null ? pw.getDescriptor().getPluginDescription() : reg.description;
-			final String version = pw == null ? current.version : pw.getDescriptor().getVersion().toString();
-			final String requires = pw == null ? current.requires : pw.getDescriptor().getRequires().toString();
+			final String version = pw == null ? current.version : pw.getDescriptor().getVersion();
+			final String requires = pw == null ? current.requires : pw.getDescriptor().getRequires();
 			final String provider = pw == null ? reg.provider : pw.getDescriptor().getProvider();
 			final String registry = reg == null ? "" : reg.registry;
-			final String path = pw == null ? "" : pw.getPluginPath();
+			final String path = pw == null ? "" : pw.getPluginPath().toString();
 			final String projectUrl = reg == null ? "" : reg.projectUrl;
 			final String state;
 			if (pw == null) {
@@ -386,7 +385,7 @@ public class PluginDispatcher extends DispatchCommand {
 				Object[][] data = new Object[deps.size()][];
 				for (int i = 0; i < deps.size(); i++) {
 					PluginDependency dep = deps.get(i);
-					data[i] = new Object[] { dep.getPluginId(), dep.getPluginVersion() };
+					data[i] = new Object[] { dep.getPluginId(), dep.getPluginVersionSupport() };
 				}
 				dependencies = FlipTable.of(headers, data, Borders.COLS);
 			}
@@ -477,7 +476,7 @@ public class PluginDispatcher extends DispatchCommand {
 				String [] h = { "Id", "Installed", "Current", "Requires", "State" };
 				headers = h;
 			}
-			Version system = getContext().getGitblit().getSystemVersion();
+			String system = getContext().getGitblit().getSystemVersion();
 			Object[][] data = new Object[list.size()][];
 			for (int i = 0; i < list.size(); i++) {
 				PluginRegistration p = list.get(i);
@@ -497,7 +496,7 @@ public class PluginDispatcher extends DispatchCommand {
 
 		@Override
 		protected void asTabbed(List<PluginRegistration> list) {
-			Version system = getContext().getGitblit().getSystemVersion();
+			String system = getContext().getGitblit().getSystemVersion();
 			for (PluginRegistration p : list) {
 				PluginRelease curr = p.getCurrentRelease(system);
 				if (curr == null) {
@@ -542,15 +541,10 @@ public class PluginDispatcher extends DispatchCommand {
 					}
 
 					// enforce minimum system requirement
-					if (!StringUtils.isEmpty(pr.requires)) {
-						Version requires = Version.createVersion(pr.requires);
-						Version system = gitblit.getSystemVersion();
-						boolean isValid = system.isZero() || system.atLeast(requires);
-						if (!isValid) {
-							String msg = String.format("Plugin \"%s:%s\" requires Gitblit %s",
-									urlOrId, pr.version, pr.requires);
-							throw new UnloggedFailure(1, msg);
-						}
+					if (!pr.supportsSystemVersion(gitblit.getSystemVersion())) {
+						String msg = String.format("Plugin \"%s:%s\" requires Gitblit %s",
+								urlOrId, pr.version, pr.requires);
+						throw new UnloggedFailure(1, msg);
 					}
 
 					if (gitblit.installPlugin(pr.url, !disableChecksum)) {
@@ -592,14 +586,9 @@ public class PluginDispatcher extends DispatchCommand {
 			}
 
 			// enforce minimum system requirement
-			if (!StringUtils.isEmpty(pr.requires)) {
-				Version requires = Version.createVersion(pr.requires);
-				Version system = gitblit.getSystemVersion();
-				boolean isValid = system.isZero() || system.atLeast(requires);
-				if (!isValid) {
-					throw new Failure(1, String.format("Plugin \"%s:%s\" requires Gitblit %s",
-							pluginWrapper.getPluginId(), pr.version, pr.requires));
-				}
+			if (!pr.supportsSystemVersion(gitblit.getSystemVersion())) {
+				throw new Failure(1, String.format("Plugin \"%s:%s\" requires Gitblit %s",
+						pluginWrapper.getPluginId(), pr.version, pr.requires));
 			}
 
 			try {
