@@ -29,6 +29,14 @@ nexusUrl=http://172.16.0.104:8085
 
 Remove the local file or leave `nexusUrl` empty to use public repositories. Configuration precedence is `-PnexusUrl`, then the `NEXUS_URL` environment variable, then `nexus.properties`. An empty Gradle property disables Nexus even if the environment or local file enables it. Both the main build and the included class-dependencies build read the same local file. Nexus must expose `repository/maven-public/` and `repository/gradle-plugins/`.
 
+## Windows Gitblit GO ZIP
+
+Run `.\gradlew.bat :distZip` to create `build-gradled/distributions/gitblit-<version>.zip`.
+Extract the ZIP and run `gitblit.cmd` from the versioned directory using JDK 21.
+The directory contains `gitblit.jar`, `ext/`, the default configuration in `data/`,
+and the Windows scripts. The `docs/` directory contains the Markdown sources and site assets.
+The [Gitblit GO setup guide](https://www.gitblit.com/setup_go.html) is available online.
+
 ## SBOM and dependency scan
 
 Run `./gradlew securityCheck` to generate a CycloneDX SBOM for Gitblit's Gradle runtime dependencies and scan for known vulnerabilities with OWASP Dependency-Check. On Windows, use `.\gradlew.bat securityCheck`.

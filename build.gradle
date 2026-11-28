@@ -372,6 +372,40 @@ distributions {
     }
 }
 
+tasks.named('distZip', Zip) {
+    def serverJarName = tasks.named('jar', Jar).flatMap { it.archiveFileName }
+    inputs.property('serverJarName', serverJarName)
+    includeEmptyDirs = false
+
+    // Reuse the application distribution's resolved runtime classpath for Gitblit GO.
+    eachFile { details ->
+        def segments = details.relativePath.segments
+        if (segments.length == 3 && segments[1] == 'bin') {
+            details.exclude()
+        } else if (segments.length == 3 && segments[1] == 'lib') {
+            def filename = segments[2]
+            if (filename == serverJarName.get()) {
+                details.relativePath = new RelativePath(true, segments[0], 'gitblit.jar')
+            } else {
+                details.relativePath = new RelativePath(true, segments[0], 'ext', filename)
+            }
+        }
+    }
+
+    into(archiveFileName.map { it.substring(0, it.lastIndexOf('.')) }) {
+        from('LICENSE', 'NOTICE', 'src/main/distrib/win')
+        into('data') {
+            from('src/main/distrib/data')
+        }
+        into('docs') {
+            from('src/site') {
+                include '*.mkd'
+            }
+            from('src/site/resources')
+        }
+    }
+}
+
 artifacts {
     archives federationClientJar
 }
