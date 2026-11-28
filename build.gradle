@@ -372,8 +372,22 @@ distributions {
     }
 }
 
+def goDistributionFiles = copySpec {
+    from('LICENSE', 'NOTICE')
+    into('data') {
+        from('src/main/distrib/data')
+    }
+    into('docs') {
+        from('src/site') {
+            include '*.mkd'
+        }
+        from('src/site/resources')
+    }
+}
+
+def serverJar = tasks.named('jar', Jar)
 tasks.named('distZip', Zip) {
-    def serverJarName = tasks.named('jar', Jar).flatMap { it.archiveFileName }
+    def serverJarName = serverJar.flatMap { it.archiveFileName }
     inputs.property('serverJarName', serverJarName)
     includeEmptyDirs = false
 
@@ -393,16 +407,32 @@ tasks.named('distZip', Zip) {
     }
 
     into(archiveFileName.map { it.substring(0, it.lastIndexOf('.')) }) {
-        from('LICENSE', 'NOTICE', 'src/main/distrib/win')
-        into('data') {
-            from('src/main/distrib/data')
+        from('src/main/distrib/win')
+        with goDistributionFiles
+    }
+}
+
+tasks.register('linuxDistTar', Tar) {
+    group = 'distribution'
+    description = 'Builds the Linux Gitblit GO tarball.'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    archiveBaseName = project.name
+    archiveVersion = project.version.toString()
+    compression = Compression.GZIP
+    archiveExtension = 'tar.gz'
+
+    into(archiveBaseName.zip(archiveVersion) { name, version -> "${name}-${version}" }) {
+        from(serverJar) {
+            rename { 'gitblit.jar' }
         }
-        into('docs') {
-            from('src/site') {
-                include '*.mkd'
-            }
-            from('src/site/resources')
+        into('ext') {
+            from(configurations.runtimeClasspath)
         }
+        from('src/main/distrib/linux') {
+            filePermissions { unix('755') }
+            filter(FixCrLfFilter, eol: FixCrLfFilter.CrLf.newInstance('lf'))
+        }
+        with goDistributionFiles
     }
 }
 
