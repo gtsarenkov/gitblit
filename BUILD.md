@@ -28,3 +28,12 @@ nexusUrl=http://172.16.0.104:8085
 ```
 
 Remove the local file or leave `nexusUrl` empty to use public repositories. Configuration precedence is `-PnexusUrl`, then the `NEXUS_URL` environment variable, then `nexus.properties`. An empty Gradle property disables Nexus even if the environment or local file enables it. Both the main build and the included class-dependencies build read the same local file. Nexus must expose `repository/maven-public/` and `repository/gradle-plugins/`.
+
+## SBOM and dependency scan
+
+Run `./gradlew securityCheck` to generate a CycloneDX SBOM for Gitblit's Gradle runtime dependencies and scan for known vulnerabilities with OWASP Dependency-Check. On Windows, use `.\gradlew.bat securityCheck`.
+
+- `./gradlew :cyclonedxDirectBom` generates `build-gradled/reports/sbom/gitblit-bom.json`.
+- `./gradlew dependencyCheckAnalyze` writes HTML and JSON reports to `build-gradled/reports/dependency-check/` and fails if a finding has a CVSS score of 7.0 or higher.
+
+Set the `NVD_API_KEY` environment variable before scanning. Dependency-Check 13.0.0 has a known issue refreshing the NVD database without a valid key. The SBOM covers Maven dependencies resolved by Gradle. Dependency-Check also examines supported files in its default scan directories, including `src/main/resources`. [Dependency-Check issue #8715](https://github.com/dependency-check/DependencyCheck/issues/8715)

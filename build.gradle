@@ -16,9 +16,19 @@ plugins {
     id 'java'
     id 'idea'
     id 'application'
-    id "com.github.ben-manes.versions" version "0.51.0"
+    id 'io.github.ben-manes.versions' version '0.67.0'
+    id 'org.cyclonedx.bom' version '3.6.1'
+    id 'org.owasp.dependencycheck' version '13.0.0'
     id "com.jdisc.toolchain.class-dependencies"
 //    id 'com.jdisc.toolchain.github-organization-repo-mirror' version "0.9.0"
+}
+
+group = "com.gitblit"
+version = "0.10.1"
+
+subprojects {
+    group = "com.gitblit"
+    version = "0.10.1"
 }
 
 repositories {
@@ -73,9 +83,9 @@ configurations {
 }
 
 dependencies {
-    junitAnt 'junit:junit:4.12'
-    junitAnt('org.apache.ant:ant-junit:1.10.14')
-    junitAnt('org.apache.ant:ant-junit4:1.10.14')
+    junitAnt 'junit:junit:4.13.2'
+    junitAnt('org.apache.ant:ant-junit:1.10.18')
+    junitAnt('org.apache.ant:ant-junit4:1.10.18')
 }
 
 // Temporary change the build directory to a custom location
@@ -94,12 +104,28 @@ ant.importBuild('build.xml') { antTargetName ->
 }
 clean.dependsOn("a-clean")
 
-group = "com.gitblit"
-version = "0.10.0"
+tasks.named('cyclonedxDirectBom') {
+    projectType = org.cyclonedx.model.Component.Type.APPLICATION
+    includeConfigs = ['runtimeClasspath']
+    failOnUnresolvedDependencies = true
+    jsonOutput = layout.buildDirectory.file('reports/sbom/gitblit-bom.json')
+    xmlOutput.convention((RegularFile) null)
+}
 
-subprojects {
-    group = "com.gitblit"
-    version = "0.10.0"
+dependencyCheck {
+    scanConfigurations = ['runtimeClasspath']
+    formats = ['HTML', 'JSON']
+    outputDirectory = layout.buildDirectory.dir('reports/dependency-check').get().asFile.path
+    failBuildOnCVSS = 7.0
+    nvd {
+        apiKey = providers.environmentVariable('NVD_API_KEY').orNull
+    }
+}
+
+tasks.register('securityCheck') {
+    group = 'verification'
+    description = 'Generate the Gitblit runtime SBOM and check dependencies for known vulnerabilities.'
+    dependsOn tasks.named('cyclonedxDirectBom'), tasks.named('dependencyCheckAnalyze')
 }
 
 ext['gb.version'] = "${version} with modern SSH algorithms"
